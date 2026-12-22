@@ -35,6 +35,9 @@ public class MainActivity extends Activity {
         if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
             return null;
         }
+        if ("http".equalsIgnoreCase(scheme)) {
+            return data.buildUpon().scheme("https").build().toString();
+        }
         return data.toString();
     }
 
