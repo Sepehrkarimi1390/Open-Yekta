@@ -13,9 +13,30 @@ import android.webkit.WebChromeClient.FileChooserParams;
 
 public class MainActivity extends Activity {
 
+    private static final String HOME_URL = "https://openyekta.coodeplus.ir";
+    private static final String APP_HOST = "openyekta.coodeplus.ir";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private WebView mWebView;
     private ValueCallback<Uri[]> filePathCallback;
+
+    private String getLaunchUrl(Intent intent) {
+        if (intent == null) {
+            return null;
+        }
+        Uri data = intent.getData();
+        if (data == null) {
+            return null;
+        }
+        String scheme = data.getScheme();
+        String host = data.getHost();
+        if (host == null || !APP_HOST.equalsIgnoreCase(host)) {
+            return null;
+        }
+        if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
+            return null;
+        }
+        return data.toString();
+    }
 
     @Override
     @SuppressLint("SetJavaScriptEnabled")
@@ -59,7 +80,18 @@ public class MainActivity extends Activity {
             }
         });
 
-        mWebView.loadUrl("https://openyekta.coodeplus.ir");
+        String launchUrl = getLaunchUrl(getIntent());
+        mWebView.loadUrl(launchUrl != null ? launchUrl : HOME_URL);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String launchUrl = getLaunchUrl(intent);
+        if (launchUrl != null && mWebView != null) {
+            mWebView.loadUrl(launchUrl);
+        }
     }
 
     @Override
